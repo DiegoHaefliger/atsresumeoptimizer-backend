@@ -66,53 +66,54 @@ class AiFailureExplainer {
 		}
 	}
 
-	private record Rule(BiPredicate<AiFailureContext, Failure> matches, BiFunction<AiFailureContext, Failure, String> message) {
+	private record Rule(AiFailureKind kind, BiPredicate<AiFailureContext, Failure> matches,
+			BiFunction<AiFailureContext, Failure, String> message) {
 	}
 
 	private static final List<Rule> RULES = List.of(
-			new Rule((context, failure) -> failure.status(PAYMENT_REQUIRED) || failure.mentions(NO_CREDIT),
+			new Rule(AiFailureKind.NO_CREDIT, (context, failure) -> failure.status(PAYMENT_REQUIRED) || failure.mentions(NO_CREDIT),
 					(context, failure) -> "Sua conta no " + context.providerLabel() + " está sem créditos ou sem cobrança"
 							+ " ativa. Adicione créditos na página de cobrança do provedor e teste de novo."),
-			new Rule((context, failure) -> failure.is(RateLimitException.class) || failure.status(TOO_MANY_REQUESTS)
+			new Rule(AiFailureKind.RATE_LIMIT, (context, failure) -> failure.is(RateLimitException.class) || failure.status(TOO_MANY_REQUESTS)
 					|| failure.mentions(RATE_LIMIT),
 					(context, failure) -> "O " + context.providerLabel() + " recusou por limite de uso. No plano grátis isso"
 							+ " é comum: espere um ou dois minutos e teste de novo, ou escolha um modelo mais leve."),
-			new Rule((context, failure) -> failure.mentions(MODEL_NAME_FORMAT),
+			new Rule(AiFailureKind.INVALID_MODEL, (context, failure) -> failure.mentions(MODEL_NAME_FORMAT),
 					(context, failure) -> "O nome de modelo \"" + context.model() + "\" não está no formato que o provedor"
 							+ " aceita. Escolha um modelo da lista ou digite o nome exato, sem espaços (ex.: gemini-2.5-flash)."),
-			new Rule((context, failure) -> failure.is(AuthenticationException.class) || failure.status(UNAUTHORIZED)
+			new Rule(AiFailureKind.INVALID_KEY, (context, failure) -> failure.is(AuthenticationException.class) || failure.status(UNAUTHORIZED)
 					|| failure.mentions(INVALID_KEY),
 					(context, failure) -> "O " + context.providerLabel() + " recusou a chave de API. Confira se copiou a"
 							+ " chave inteira e se ela é deste provedor. Se acabou de criar, espere um minuto e teste de novo."),
-			new Rule((context, failure) -> context.provider().requiresBaseUrl() && failure.status(NOT_FOUND)
+			new Rule(AiFailureKind.INVALID_BASE_URL, (context, failure) -> context.provider().requiresBaseUrl() && failure.status(NOT_FOUND)
 					&& !failure.text().contains("model"),
 					(context, failure) -> "O endereço " + context.baseUrl() + " não respondeu como uma API compatível com"
 							+ " OpenAI. Confira a URL base na documentação do serviço (normalmente termina em /v1)."),
-			new Rule((context, failure) -> failure.is(ModelNotFoundException.class) || failure.status(NOT_FOUND)
+			new Rule(AiFailureKind.INVALID_MODEL, (context, failure) -> failure.is(ModelNotFoundException.class) || failure.status(NOT_FOUND)
 					|| failure.mentions(MODEL_NOT_FOUND),
 					(context, failure) -> "O modelo \"" + context.model() + "\" não existe no " + context.providerLabel()
 							+ " ou sua conta não tem acesso a ele. Clique em Atualizar lista e escolha um modelo da lista."),
-			new Rule((context, failure) -> failure.status(FORBIDDEN) || failure.mentions(PERMISSION),
+			new Rule(AiFailureKind.PERMISSION_DENIED, (context, failure) -> failure.status(FORBIDDEN) || failure.mentions(PERMISSION),
 					(context, failure) -> "O " + context.providerLabel() + " recusou o acesso. A chave pode não ter permissão"
 							+ " pra esse modelo ou a API pode estar desativada na sua conta."),
-			new Rule((context, failure) -> failure.is(TimeoutException.class) || failure.is(HttpTimeoutException.class)
+			new Rule(AiFailureKind.TIMEOUT, (context, failure) -> failure.is(TimeoutException.class) || failure.is(HttpTimeoutException.class)
 					|| failure.mentions(TIMEOUT),
 					(context, failure) -> "O " + context.providerLabel() + " demorou demais pra responder. Tente de novo; se"
 							+ " continuar, aumente o tempo limite em Parâmetros de geração."),
-			new Rule((context, failure) -> failure.is(ConnectException.class) || failure.is(UnknownHostException.class)
+			new Rule(AiFailureKind.UNREACHABLE, (context, failure) -> failure.is(ConnectException.class) || failure.is(UnknownHostException.class)
 					|| failure.mentions(UNREACHABLE), (context, failure) -> unreachable(context)),
-			new Rule((context, failure) -> failure.is(InternalServerException.class) || failure.serverError()
+			new Rule(AiFailureKind.PROVIDER_UNAVAILABLE, (context, failure) -> failure.is(InternalServerException.class) || failure.serverError()
 					|| failure.mentions(SERVER_DOWN),
 					(context, failure) -> "O " + context.providerLabel() + " está instável agora (erro do lado dele). Tente"
 							+ " de novo em alguns minutos ou coloque outro provedor na fila como reserva."));
 
-	String explain(AiFailureContext context, Throwable throwable) {
+	AiFailure explain(AiFailureContext context, Throwable throwable) {
 		Failure failure = failureOf(throwable);
 		return RULES.stream()
 				.filter(rule -> rule.matches().test(context, failure))
 				.findFirst()
-				.map(rule -> rule.message().apply(context, failure))
-				.orElseGet(() -> unknown(context, throwable));
+				.map(rule -> new AiFailure(rule.kind(), rule.message().apply(context, failure)))
+				.orElseGet(() -> new AiFailure(AiFailureKind.UNKNOWN, unknown(context, throwable)));
 	}
 
 	private static String unreachable(AiFailureContext context) {

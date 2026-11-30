@@ -57,6 +57,7 @@ class AiConnectionTesterTest {
 				"gpt-4o-mini", null, new BigDecimal("0.10"), 2000, 120));
 
 		assertThat(result.success()).isFalse();
+		assertThat(result.failureKind()).isEqualTo(AiFailureKind.INVALID_KEY);
 		assertThat(result.message()).isEqualTo("O OpenAI recusou a chave de API. Confira se copiou a chave inteira e se ela"
 				+ " é deste provedor. Se acabou de criar, espere um minuto e teste de novo.");
 	}
@@ -97,6 +98,8 @@ class AiConnectionTesterTest {
 
 		assertThat(withoutKey.source()).isEqualTo(AiModelListSource.SUGGESTED);
 		assertThat(withoutKey.models()).contains("claude-opus-5-5", "claude-haiku-4-5");
+		assertThat(failed.failureKind()).isEqualTo(AiFailureKind.PERMISSION_DENIED);
+		assertThat(withoutKey.failureKind()).isNull();
 		assertThat(failed.message()).startsWith("O Google Gemini recusou o acesso.").endsWith("Mostrando os modelos sugeridos.");
 		verify(modelCatalog, never()).list(eq(AiProvider.ANTHROPIC), any(), any());
 	}

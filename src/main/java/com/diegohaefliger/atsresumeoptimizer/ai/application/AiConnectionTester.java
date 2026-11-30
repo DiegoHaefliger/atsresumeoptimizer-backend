@@ -52,11 +52,13 @@ class AiConnectionTester {
 			chatModelFactory.create(settings, settings.model(), settings.maxOutputTokens())
 					.chat(ChatRequest.builder().messages(UserMessage.from(CONNECTION_TEST_PROMPT)).build());
 			return new AiConnectionTestResult(true, settings.provider(), settings.model(), elapsedMillis(start),
-					"Conexão funcionando.");
+					"Conexão funcionando.", null);
 		} catch (RuntimeException exception) {
 			LOGGER.warn("Teste de conexão com {} ({}) falhou", settings.provider(), settings.model(), exception);
+			AiFailure failure = failureExplainer.explain(new AiFailureContext(settings.provider(), settings.model(), baseUrl),
+					exception);
 			return new AiConnectionTestResult(false, settings.provider(), settings.model(), elapsedMillis(start),
-					failureExplainer.explain(new AiFailureContext(settings.provider(), settings.model(), baseUrl), exception));
+					failure.message(), failure.kind());
 		}
 	}
 
@@ -73,16 +75,17 @@ class AiConnectionTester {
 			List<String> models = modelCatalog.list(query.provider(), apiKey, baseUrl);
 			return models.isEmpty()
 					? suggested(query.provider(), "O provedor não devolveu nenhum modelo de chat.")
-					: new AiModelList(query.provider(), AiModelListSource.PROVIDER, models, null);
+					: new AiModelList(query.provider(), AiModelListSource.PROVIDER, models, null, null);
 		} catch (RuntimeException exception) {
 			LOGGER.warn("Listagem de modelos de {} falhou", query.provider(), exception);
-			return suggested(query.provider(), failureExplainer.explain(new AiFailureContext(query.provider(), null, baseUrl), exception)
-					+ " Mostrando os modelos sugeridos.");
+			AiFailure failure = failureExplainer.explain(new AiFailureContext(query.provider(), null, baseUrl), exception);
+			return new AiModelList(query.provider(), AiModelListSource.SUGGESTED, query.provider().suggestedModels(),
+					failure.message() + " Mostrando os modelos sugeridos.", failure.kind());
 		}
 	}
 
 	private AiModelList suggested(AiProvider provider, String message) {
-		return new AiModelList(provider, AiModelListSource.SUGGESTED, provider.suggestedModels(), message);
+		return new AiModelList(provider, AiModelListSource.SUGGESTED, provider.suggestedModels(), message, null);
 	}
 
 	private static long elapsedMillis(long startNanos) {

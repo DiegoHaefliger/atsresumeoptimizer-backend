@@ -16,41 +16,49 @@ class AiFailureExplainerTest {
 
 	private final AiFailureExplainer explainer = new AiFailureExplainer();
 
+	private String message(AiFailureContext context, Throwable throwable) {
+		return explainer.explain(context, throwable).message();
+	}
+
+	private AiFailureKind kind(AiFailureContext context, Throwable throwable) {
+		return explainer.explain(context, throwable).kind();
+	}
+
 	@Test
 	void explainsTheGoogleModelNameFormatErrorInsteadOfShowingTheRawJson() {
 		RuntimeException raw = new RuntimeException("[{ \"error\": { \"code\": 400, \"message\": \"* GenerateContentRequest.model:"
 				+ " unexpected model name format\\n\", \"status\": \"INVALID_ARGUMENT\" } } ]");
 
-		assertThat(explainer.explain(COMPATIBLE, raw)).isEqualTo("O nome de modelo \"Gemini 2.5 Pro\" não está no formato que"
+		assertThat(message(COMPATIBLE, raw)).isEqualTo("O nome de modelo \"Gemini 2.5 Pro\" não está no formato que"
 				+ " o provedor aceita. Escolha um modelo da lista ou digite o nome exato, sem espaços (ex.: gemini-2.5-flash).");
 	}
 
 	@Test
 	void explainsARejectedKey() {
-		assertThat(explainer.explain(GEMINI, new AuthenticationException("API key not valid")))
+		assertThat(message(GEMINI, new AuthenticationException("API key not valid")))
 				.startsWith("O Google Gemini recusou a chave de API.");
-		assertThat(explainer.explain(GEMINI, new RuntimeException("{\"error\":{\"code\":400,\"message\":\"API key not valid."
+		assertThat(message(GEMINI, new RuntimeException("{\"error\":{\"code\":400,\"message\":\"API key not valid."
 				+ " Please pass a valid API key.\",\"status\":\"INVALID_ARGUMENT\"}}")))
 				.startsWith("O Google Gemini recusou a chave de API.");
 	}
 
 	@Test
 	void separatesNoCreditFromRateLimit() {
-		assertThat(explainer.explain(GEMINI, new RateLimitException("RESOURCE_EXHAUSTED"))).contains("limite de uso");
-		assertThat(explainer.explain(new AiFailureContext(AiProvider.OPENAI, "gpt-4o", null),
+		assertThat(message(GEMINI, new RateLimitException("RESOURCE_EXHAUSTED"))).contains("limite de uso");
+		assertThat(message(new AiFailureContext(AiProvider.OPENAI, "gpt-4o", null),
 				new RuntimeException("You exceeded your current quota, please check your plan and billing details.")))
 				.contains("sem créditos");
 	}
 
 	@Test
 	void pointsToTheModelWhenTheProviderDoesNotKnowIt() {
-		assertThat(explainer.explain(GEMINI, new HttpException(404, "models/gemini-9 is not found for API version v1beta")))
+		assertThat(message(GEMINI, new HttpException(404, "models/gemini-9 is not found for API version v1beta")))
 				.startsWith("O modelo \"gemini-2.5-flash\" não existe no Google Gemini");
 	}
 
 	@Test
 	void pointsToTheBaseUrlWhenACompatibleServiceAnswers404WithoutMentioningTheModel() {
-		assertThat(explainer.explain(COMPATIBLE, new HttpException(404, "<html>Not Found</html>")))
+		assertThat(message(COMPATIBLE, new HttpException(404, "<html>Not Found</html>")))
 				.startsWith("O endereço https://generativelanguage.googleapis.com/v1beta/openai não respondeu");
 	}
 
@@ -58,14 +66,14 @@ class AiFailureExplainerTest {
 	void tellsToOpenOllamaWhenItIsNotRunning() {
 		AiFailureContext ollama = new AiFailureContext(AiProvider.OLLAMA, "llama3.1:8b", "http://localhost:11434");
 
-		assertThat(explainer.explain(ollama, new RuntimeException("falhou", new ConnectException("Connection refused"))))
+		assertThat(message(ollama, new RuntimeException("falhou", new ConnectException("Connection refused"))))
 				.isEqualTo("Não deu pra falar com o Ollama em http://localhost:11434. Confira se o Ollama está aberto no seu"
 						+ " computador e se o modelo foi baixado.");
 	}
 
 	@Test
 	void doesNotMistakeATokenCountForAServerError() {
-		assertThat(explainer.explain(GEMINI, new RuntimeException("max_tokens must be at most 500 for this model")))
+		assertThat(message(GEMINI, new RuntimeException("max_tokens must be at most 500 for this model")))
 				.isEqualTo("max_tokens must be at most 500 for this model");
 	}
 
@@ -73,8 +81,8 @@ class AiFailureExplainerTest {
 	void showsTheRawProviderMessageWhenNothingMatches() {
 		String raw = "{\"error\":{\"code\":400,\"message\":\"Something odd\"}}";
 
-		assertThat(explainer.explain(GEMINI, new RuntimeException(raw))).isEqualTo(raw);
-		assertThat(explainer.explain(GEMINI, new RuntimeException((String) null)))
+		assertThat(message(GEMINI, new RuntimeException(raw))).isEqualTo(raw);
+		assertThat(message(GEMINI, new RuntimeException((String) null)))
 				.isEqualTo("O Google Gemini recusou o pedido, sem dizer o motivo.");
 	}
 
@@ -85,7 +93,7 @@ class AiFailureExplainerTest {
 				+ " upgrade or purchase credits.\"},\"request_id\":\"req_011ChZFMfdq5jRFUtUgG94LT\"}");
 		AiFailureContext anthropic = new AiFailureContext(AiProvider.ANTHROPIC, "claude-haiku-5-5", null);
 
-		assertThat(explainer.explain(anthropic, raw)).isEqualTo("Sua conta no Anthropic (Claude) está sem créditos ou sem"
+		assertThat(message(anthropic, raw)).isEqualTo("Sua conta no Anthropic (Claude) está sem créditos ou sem"
 				+ " cobrança ativa. Adicione créditos na página de cobrança do provedor e teste de novo.");
 	}
 
@@ -95,7 +103,7 @@ class AiFailureExplainerTest {
 				+ " service.\", \"status\": \"PERMISSION_DENIED\", \"details\": [ { \"reason\": \"ACCESS_DENIED\","
 				+ " \"domain\": \"googleapis.com\" } ] } }");
 
-		assertThat(explainer.explain(GEMINI, raw)).isEqualTo("O Google Gemini recusou o acesso. A chave pode não ter"
+		assertThat(message(GEMINI, raw)).isEqualTo("O Google Gemini recusou o acesso. A chave pode não ter"
 				+ " permissão pra esse modelo ou a API pode estar desativada na sua conta.");
 	}
 
@@ -105,8 +113,21 @@ class AiFailureExplainerTest {
 		String expected = "Não deu pra falar com o Ollama em http://localhost:11434. Confira se o Ollama está aberto no seu"
 				+ " computador e se o modelo foi baixado.";
 
-		assertThat(explainer.explain(ollama, new RuntimeException("java.net.ConnectException"))).isEqualTo(expected);
-		assertThat(explainer.explain(ollama, new IllegalStateException("Não deu pra falar com o provedor.",
+		assertThat(message(ollama, new RuntimeException("java.net.ConnectException"))).isEqualTo(expected);
+		assertThat(message(ollama, new IllegalStateException("Não deu pra falar com o provedor.",
 				new ConnectException()))).isEqualTo(expected);
+	}
+
+	@Test
+	void tellsTheKindOfFailureSoTheScreenCanLabelIt() {
+		AiFailureContext anthropic = new AiFailureContext(AiProvider.ANTHROPIC, "claude-haiku-5-5", null);
+		AiFailureContext ollama = new AiFailureContext(AiProvider.OLLAMA, "llama3.1:8b", "http://localhost:11434");
+
+		assertThat(kind(anthropic, new RuntimeException("Your credit balance is too low"))).isEqualTo(AiFailureKind.NO_CREDIT);
+		assertThat(kind(GEMINI, new AuthenticationException("API key not valid"))).isEqualTo(AiFailureKind.INVALID_KEY);
+		assertThat(kind(GEMINI, new RateLimitException("RESOURCE_EXHAUSTED"))).isEqualTo(AiFailureKind.RATE_LIMIT);
+		assertThat(kind(GEMINI, new HttpException(404, "models/x is not found"))).isEqualTo(AiFailureKind.INVALID_MODEL);
+		assertThat(kind(ollama, new RuntimeException("java.net.ConnectException"))).isEqualTo(AiFailureKind.UNREACHABLE);
+		assertThat(kind(GEMINI, new RuntimeException("algo estranho"))).isEqualTo(AiFailureKind.UNKNOWN);
 	}
 }
