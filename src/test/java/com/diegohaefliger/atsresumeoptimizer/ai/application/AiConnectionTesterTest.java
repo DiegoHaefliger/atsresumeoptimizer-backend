@@ -1,6 +1,7 @@
 package com.diegohaefliger.atsresumeoptimizer.ai.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.diegohaefliger.atsresumeoptimizer.ai.domain.InvalidAiSettingsException;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import java.math.BigDecimal;
@@ -41,21 +43,39 @@ class AiConnectionTesterTest {
 		AiProperties properties = ApiKeyCipherTest.properties("segredo");
 		ApiKeyCipher cipher = new ApiKeyCipher(new SettingsSecretStore(properties));
 		tester = new AiConnectionTester(new ProviderCredentials(providerConfigRepository, cipher),
-				chatModelFactory, modelCatalog);
+				chatModelFactory, modelCatalog, new AiFailureExplainer());
 		lenient().when(providerConfigRepository.findById(any())).thenReturn(Optional.empty());
 	}
 
 	@Test
 	void reportsAFailedConnectionTestWithoutThrowing() {
 		ChatModel failing = mock(ChatModel.class);
-		when(failing.chat(any(ChatRequest.class))).thenThrow(new RuntimeException("401 invalid api key"));
+		when(failing.chat(any(ChatRequest.class))).thenThrow(new RuntimeException("HTTP 401: invalid api key"));
 		when(chatModelFactory.create(any(), anyString(), anyInt())).thenReturn(failing);
 
 		AiConnectionTestResult result = tester.test(new AiProviderTestCommand(AiProvider.OPENAI, "sk-errada", null,
 				"gpt-4o-mini", null, new BigDecimal("0.10"), 2000, 120));
 
 		assertThat(result.success()).isFalse();
-		assertThat(result.message()).contains("401");
+		assertThat(result.message()).isEqualTo("O OpenAI recusou a chave de API. Confira se copiou a chave inteira e se ela"
+				+ " é deste provedor. Se acabou de criar, espere um minuto e teste de novo.");
+	}
+
+	@Test
+	void refusesToTestWithoutAKeyBeforeCallingTheProvider() {
+		assertThatThrownBy(() -> tester.test(new AiProviderTestCommand(AiProvider.GEMINI, null, null,
+				"gemini-2.5-flash", null, new BigDecimal("0.10"), 2000, 120)))
+				.isInstanceOf(InvalidAiSettingsException.class)
+				.hasMessage("Cole a chave de API do Google Gemini antes de testar.");
+		verify(chatModelFactory, never()).create(any(), anyString(), anyInt());
+	}
+
+	@Test
+	void asksForTheModelOnlyAfterTheKey() {
+		assertThatThrownBy(() -> tester.test(new AiProviderTestCommand(AiProvider.GEMINI, "AIza-chave", null,
+				" ", null, new BigDecimal("0.10"), 2000, 120)))
+				.isInstanceOf(InvalidAiSettingsException.class)
+				.hasMessage("Escolha o modelo antes de testar.");
 	}
 
 	@Test
@@ -71,12 +91,13 @@ class AiConnectionTesterTest {
 	@Test
 	void fallsBackToTheSuggestedModelsWithoutAKeyOrWhenTheProviderFails() {
 		AiModelList withoutKey = tester.listModels(new AiModelQuery(AiProvider.ANTHROPIC, null, null));
-		when(modelCatalog.list(AiProvider.GEMINI, "AIza-x", null)).thenThrow(new IllegalStateException("HTTP 403"));
+		when(modelCatalog.list(AiProvider.GEMINI, "AIza-x", null))
+				.thenThrow(new IllegalStateException("O provedor respondeu HTTP 403 ao listar modelos"));
 		AiModelList failed = tester.listModels(new AiModelQuery(AiProvider.GEMINI, "AIza-x", null));
 
 		assertThat(withoutKey.source()).isEqualTo(AiModelListSource.SUGGESTED);
 		assertThat(withoutKey.models()).contains("claude-opus-5-5", "claude-haiku-4-5");
-		assertThat(failed.message()).contains("403");
+		assertThat(failed.message()).startsWith("O Google Gemini recusou o acesso.").endsWith("Mostrando os modelos sugeridos.");
 		verify(modelCatalog, never()).list(eq(AiProvider.ANTHROPIC), any(), any());
 	}
 }

@@ -78,7 +78,7 @@ class AiModelCatalog {
 			}
 			return objectMapper.readTree(response.body());
 		} catch (IOException exception) {
-			throw new IllegalStateException("Não deu pra falar com o provedor: " + exception.getMessage(), exception);
+			throw new IllegalStateException("Não deu pra falar com o provedor.", exception);
 		} catch (InterruptedException exception) {
 			Thread.currentThread().interrupt();
 			throw new IllegalStateException("Listagem de modelos interrompida", exception);
