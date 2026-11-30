@@ -8,7 +8,6 @@ import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import java.time.Duration;
 import java.util.List;
-import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -23,23 +22,29 @@ class AiConnectionTester {
 	private final ProviderCredentials credentials;
 	private final ChatModelFactory chatModelFactory;
 	private final AiModelCatalog modelCatalog;
+	private final AiFailureExplainer failureExplainer;
 
-	AiConnectionTester(ProviderCredentials credentials, ChatModelFactory chatModelFactory, AiModelCatalog modelCatalog) {
+	AiConnectionTester(ProviderCredentials credentials, ChatModelFactory chatModelFactory, AiModelCatalog modelCatalog,
+			AiFailureExplainer failureExplainer) {
 		this.credentials = credentials;
 		this.chatModelFactory = chatModelFactory;
 		this.modelCatalog = modelCatalog;
+		this.failureExplainer = failureExplainer;
 	}
 
 	AiConnectionTestResult test(AiProviderTestCommand command) {
-		if (!StringUtils.hasText(command.model())) {
-			throw new InvalidAiSettingsException("Informe o modelo.");
-		}
 		String baseUrl = baseUrlOf(command.provider(), command.baseUrl());
 		if (command.provider().requiresBaseUrl() && baseUrl == null) {
-			throw new InvalidAiSettingsException("Informe a URL base do provedor " + command.provider().label() + ".");
+			throw new InvalidAiSettingsException("Informe a URL base do provedor " + command.provider().label() + " antes de testar.");
 		}
-		AiRuntimeSettings settings = new AiRuntimeSettings(command.provider(),
-				credentials.resolveApiKey(command.provider(), command.apiKey(), command.baseUrl()), baseUrl,
+		String apiKey = credentials.resolveApiKey(command.provider(), command.apiKey(), command.baseUrl());
+		if (command.provider().requiresApiKey() && !StringUtils.hasText(apiKey)) {
+			throw new InvalidAiSettingsException("Cole a chave de API do " + command.provider().label() + " antes de testar.");
+		}
+		if (!StringUtils.hasText(command.model())) {
+			throw new InvalidAiSettingsException("Escolha o modelo antes de testar.");
+		}
+		AiRuntimeSettings settings = new AiRuntimeSettings(command.provider(), apiKey, baseUrl,
 				command.model().strip(), blankToNull(command.heavyModel()), command.temperature().doubleValue(),
 				command.maxOutputTokens(), Duration.ofSeconds(command.timeoutSeconds()));
 		long start = System.nanoTime();
@@ -51,7 +56,7 @@ class AiConnectionTester {
 		} catch (RuntimeException exception) {
 			LOGGER.warn("Teste de conexão com {} ({}) falhou", settings.provider(), settings.model(), exception);
 			return new AiConnectionTestResult(false, settings.provider(), settings.model(), elapsedMillis(start),
-					Optional.ofNullable(exception.getMessage()).orElse(exception.getClass().getSimpleName()));
+					failureExplainer.explain(new AiFailureContext(settings.provider(), settings.model(), baseUrl), exception));
 		}
 	}
 
@@ -71,7 +76,8 @@ class AiConnectionTester {
 					: new AiModelList(query.provider(), AiModelListSource.PROVIDER, models, null);
 		} catch (RuntimeException exception) {
 			LOGGER.warn("Listagem de modelos de {} falhou", query.provider(), exception);
-			return suggested(query.provider(), exception.getMessage());
+			return suggested(query.provider(), failureExplainer.explain(new AiFailureContext(query.provider(), null, baseUrl), exception)
+					+ " Mostrando os modelos sugeridos.");
 		}
 	}
 
