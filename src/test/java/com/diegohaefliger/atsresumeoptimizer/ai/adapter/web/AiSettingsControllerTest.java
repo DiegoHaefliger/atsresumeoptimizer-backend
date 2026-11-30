@@ -80,7 +80,7 @@ class AiSettingsControllerTest {
 	@Test
 	void runsTheConnectionTest() throws Exception {
 		when(settingsService.test(any(AiProviderTestCommand.class))).thenReturn(
-				new AiConnectionTestResult(true, AiProvider.ANTHROPIC, "claude-sonnet-5-5", 420, "Conexão funcionando."));
+				new AiConnectionTestResult(true, AiProvider.ANTHROPIC, "claude-sonnet-5-5", 420, "Conexão funcionando.", null));
 
 		mockMvc.perform(post("/api/v1/ai-settings/test").contentType("application/json").content(TEST_BODY))
 				.andExpect(status().isOk())
@@ -91,7 +91,7 @@ class AiSettingsControllerTest {
 	@Test
 	void listsTheModelsOfTheProvider() throws Exception {
 		when(settingsService.listModels(any(AiModelQuery.class))).thenReturn(
-				new AiModelList(AiProvider.OLLAMA, AiModelListSource.PROVIDER, List.of("llama3.1:8b"), null));
+				new AiModelList(AiProvider.OLLAMA, AiModelListSource.PROVIDER, List.of("llama3.1:8b"), null, null));
 
 		mockMvc.perform(post("/api/v1/ai-settings/models").contentType("application/json")
 						.content("{\"provider\":\"OLLAMA\",\"baseUrl\":\"http://localhost:11434\"}"))
