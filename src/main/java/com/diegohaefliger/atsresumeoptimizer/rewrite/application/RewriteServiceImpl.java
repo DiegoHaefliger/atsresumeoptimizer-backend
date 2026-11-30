@@ -26,6 +26,7 @@ import com.diegohaefliger.atsresumeoptimizer.parsing.domain.ParsingResult;
 import com.diegohaefliger.atsresumeoptimizer.parsing.domain.Section;
 import com.diegohaefliger.atsresumeoptimizer.resume.ResumeService;
 import com.diegohaefliger.atsresumeoptimizer.rewrite.BulletRewriteView;
+import com.diegohaefliger.atsresumeoptimizer.rewrite.EditableResume;
 import com.diegohaefliger.atsresumeoptimizer.rewrite.OriginalSection;
 import com.diegohaefliger.atsresumeoptimizer.rewrite.RemovedSkillView;
 import com.diegohaefliger.atsresumeoptimizer.rewrite.ResumeContact;
@@ -94,6 +95,7 @@ class RewriteServiceImpl implements RewriteService {
 	private final RewriteGuardRails guardRails;
 	private final RequirementEvidenceFinder requirementEvidenceFinder;
 	private final RewriteProgressTracker progressTracker;
+	private final ResumeContentStore contentStore;
 	private final BulletPairing bulletPairing = new BulletPairing();
 
 	RewriteServiceImpl(
@@ -112,7 +114,8 @@ class RewriteServiceImpl implements RewriteService {
 			JobKeywordMatcher jobKeywordMatcher,
 			RewriteGuardRails guardRails,
 			RequirementEvidenceFinder requirementEvidenceFinder,
-			RewriteProgressTracker progressTracker) {
+			RewriteProgressTracker progressTracker,
+			ResumeContentStore contentStore) {
 		this.analysisSnapshotPort = analysisSnapshotPort;
 		this.parsingPipeline = parsingPipeline;
 		this.resumeService = resumeService;
@@ -129,6 +132,7 @@ class RewriteServiceImpl implements RewriteService {
 		this.guardRails = guardRails;
 		this.requirementEvidenceFinder = requirementEvidenceFinder;
 		this.progressTracker = progressTracker;
+		this.contentStore = contentStore;
 	}
 
 	@Override
@@ -192,8 +196,8 @@ class RewriteServiceImpl implements RewriteService {
 				LOGGER.warn("Reescrita: segunda tentativa de destacar competências foi rejeitada: {}", retryFailure.getMessage());
 			}
 		}
-		StructuredResume ordered =
-				new JobRelevanceOrdering(relevanceKeywords(jobFocus)).apply(RedundantParentheticalCleaner.apply(guarded));
+		StructuredResume ordered = factReconciler(snapshot, parsingResult).apply(
+				new JobRelevanceOrdering(relevanceKeywords(jobFocus)).apply(RedundantParentheticalCleaner.apply(guarded)));
 		StructuredResume contentModel = StructuredResumeSanitizer.sanitizeGrammar(
 				CanonicalSections.apply(SoftSkillDeduplicator.apply(ObjectiveMerger.mergeIntoSummary(ordered, parsingResult.sections())))
 						.withName(header.resolveName(ordered.name(), originalText)));
@@ -222,6 +226,14 @@ class RewriteServiceImpl implements RewriteService {
 			ParsingResult parsingResult, JobStructured job, JobFocus jobFocus) {
 		return guardRails.enforce(structureResult.value(), originalText, parsingResult.sections(), job, jobFocus.enabled(),
 				jobFocus.evidencedRequirements());
+	}
+
+	private EntryFactReconciler factReconciler(AnalysisSnapshot snapshot, ParsingResult parsingResult) {
+		return contentStore.find(snapshot.resumeVersionId())
+				.filter(editable -> !editable.importedFromFile())
+				.map(EditableResume::content)
+				.map(EntryFactReconciler::fromEditor)
+				.orElseGet(() -> EntryFactReconciler.fromParsedText(ParsedResumeImporter.content(parsingResult)));
 	}
 
 	private AiResult<StructuredResume> structure(String originalText, String correctionInstructions, JobFocus jobFocus) {

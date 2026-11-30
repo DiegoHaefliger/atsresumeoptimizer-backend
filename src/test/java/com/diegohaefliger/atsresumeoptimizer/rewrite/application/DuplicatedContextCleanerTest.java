@@ -30,6 +30,21 @@ class DuplicatedContextCleanerTest {
 	}
 
 	@Test
+	void dropsABulletCopiedIntoTheContextWithTheTechnologyListAppended() {
+		String bullet = "Liderança técnica de time distribuído, definindo padrões de arquitetura e garantindo a qualidade das entregas.";
+		ResumeEntry entry = new ResumeEntry("Tech Lead", "2020 – 2023", "Acme",
+				"Liderança técnica de time distribuído, definindo padrões de arquitetura e garantindo a qualidade das entregas, "
+						+ "utilizando C#, .NET (.NET Core / .NET 6-9) e Azure Functions.\nTime de 8 pessoas em 3 países.",
+				List.of(List.of(new TextSpan(bullet, false))), "C#, .NET (.NET Core / .NET 6-9), Azure Functions, Redis");
+		StructuredResume content = new StructuredResume("Ana", null, List.of(new ResumeSection("Experiência",
+				ResumeSectionSemanticType.EXPERIENCE, ResumeSectionKind.ENTRIES, null, null, null, List.of(entry))));
+
+		String context = DuplicatedContextCleaner.apply(content).sections().getFirst().entries().getFirst().context();
+
+		assertThat(context).isEqualTo("Time de 8 pessoas em 3 países.");
+	}
+
+	@Test
 	void keepsAContextThatOnlyMentionsPartOfABullet() {
 		assertThat(contextAfterCleaning("Controle de estoque")).isEqualTo("Controle de estoque");
 		assertThat(contextAfterCleaning("Loja de departamentos com 40 funcionários."))
