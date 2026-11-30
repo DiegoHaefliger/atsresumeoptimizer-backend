@@ -10,144 +10,7 @@
 try { const t = localStorage.getItem("ats-feedback-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch { /* sem storage */ }
 </script>
 <title>Avaliações · ATS Resume Optimizer</title>
-<style>
-:root {
-	--bg: #f4f5fa; --surface: #fff; --surface-2: #f1f3f9; --text: #141927; --muted: #5d6679;
-	--border: #e2e6ef; --brand: #5b4bdb; --brand-soft: #eceafc; --star: #f5a524;
-	--ok: #15803d; --ok-soft: #dcfce7; --warn: #b45309; --warn-soft: #fef3c7; --err: #b91c1c; --err-soft: #fee2e2;
-	--shadow: 0 1px 2px rgb(16 24 40 / .05), 0 6px 20px rgb(16 24 40 / .05);
-}
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme="light"]) {
-		--bg: #0d1017; --surface: #161a25; --surface-2: #1c2130; --text: #eef0f6; --muted: #9aa3b8;
-		--border: #262c3d; --brand: #8b7cff; --brand-soft: #25234a; --ok: #4ade80; --ok-soft: #14301f;
-		--warn: #fbbf24; --warn-soft: #3a2a0a; --err: #f87171; --err-soft: #3b1414;
-		--shadow: 0 1px 2px rgb(0 0 0 / .4), 0 6px 20px rgb(0 0 0 / .3);
-	}
-}
-:root[data-theme="dark"] {
-	--bg: #0d1017; --surface: #161a25; --surface-2: #1c2130; --text: #eef0f6; --muted: #9aa3b8;
-	--border: #262c3d; --brand: #8b7cff; --brand-soft: #25234a; --ok: #4ade80; --ok-soft: #14301f;
-	--warn: #fbbf24; --warn-soft: #3a2a0a; --err: #f87171; --err-soft: #3b1414;
-	--shadow: 0 1px 2px rgb(0 0 0 / .4), 0 6px 20px rgb(0 0 0 / .3);
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-button, input, select { font: inherit; color: inherit; }
-.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px 72px; }
-[hidden] { display: none !important; }
-
-.topbar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
-.topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: 12px; }
-.mark { width: 38px; height: 38px; object-fit: contain; flex: none; }
-.brand h1 { margin: 0; font-size: 18px; line-height: 1.2; }
-.brand p { margin: 0; font-size: 13px; color: var(--muted); }
-.actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
-.btn:hover { background: var(--surface-2); }
-.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-.btn.primary:hover { filter: brightness(1.08); }
-.btn.icon { padding: 8px 11px; font-size: 16px; line-height: 1; }
-.btn.small { padding: 5px 10px; font-size: 13px; }
-.btn:disabled { opacity: .6; cursor: not-allowed; }
-:is(button, input, select, a):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
-
-.login { max-width: 400px; margin: 12vh auto 0; padding: 30px; display: grid; gap: 16px; }
-.login .brand { margin-bottom: 4px; }
-.field { display: grid; gap: 6px; font-weight: 600; font-size: 13px; }
-input[type=email], input[type=password], input[type=search], select { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
-.msg { margin: 0; font-size: 13px; min-height: 1em; }
-.msg.err { color: var(--err); } .msg.ok { color: var(--ok); }
-.link { background: none; border: 0; color: var(--brand); cursor: pointer; padding: 0; text-align: left; font-size: 13px; }
-
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 24px 0 18px; }
-.stat { padding: 18px 20px; display: grid; gap: 4px; align-content: start; }
-.stat .l { color: var(--muted); font-size: 13px; font-weight: 600; }
-.stat .n { font-size: 32px; font-weight: 750; line-height: 1.1; letter-spacing: -.02em; }
-.stat .s { color: var(--muted); font-size: 13px; }
-.stat .stars { font-size: 16px; }
-.mini { display: grid; gap: 6px; margin-top: 6px; font-size: 13px; color: var(--muted); }
-.mini div { display: flex; justify-content: space-between; }
-.mini b { color: var(--text); }
-.bars { display: grid; gap: 5px; margin-top: 4px; }
-.bar { display: grid; grid-template-columns: 22px 1fr 26px; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
-.bar i { display: block; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
-.bar i b { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #f5a524, #f59e0b); }
-
-.toolbar { padding: 14px 16px; display: grid; gap: 12px; margin-bottom: 14px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { border: 1px solid var(--border); background: var(--surface-2); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted); }
-.chip:hover { color: var(--text); }
-.chip[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: #fff; }
-.chip .c { opacity: .75; margin-left: 4px; font-weight: 500; }
-.controls { display: grid; grid-template-columns: minmax(200px, 2fr) repeat(4, minmax(130px, 1fr)); gap: 10px; align-items: end; }
-.toggles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.resultbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 13px; margin: 0 2px 10px; }
-
-.tabs { display: flex; gap: 8px; margin: 20px 0 0; }
-.dl-list { display: grid; gap: 14px; margin-top: 24px; }
-.dl { padding: 18px 20px; display: grid; gap: 12px; }
-.dl .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.dl .tag { font-size: 18px; font-weight: 700; color: var(--text); text-decoration: none; }
-.dl .tag:hover { color: var(--brand); }
-.dl .total { margin-left: auto; font-size: 22px; font-weight: 750; }
-.dl .total small { font-size: 13px; font-weight: 500; color: var(--muted); }
-.dl .assets { display: grid; gap: 6px; }
-.asset { display: grid; grid-template-columns: 110px 1fr 40px; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
-.asset i { display: block; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
-.asset i b { display: block; height: 100%; border-radius: 4px; background: var(--brand); }
-.asset span:last-child { text-align: right; color: var(--text); font-weight: 600; }
-.list { display: grid; gap: 14px; }
-.item { display: grid; grid-template-columns: 76px 1fr; gap: 18px; padding: 20px; }
-.score { display: grid; justify-items: center; align-content: start; gap: 4px; }
-.score .num { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-size: 24px; font-weight: 750; }
-.score .num.hi { background: var(--ok-soft); color: var(--ok); }
-.score .num.mid { background: var(--warn-soft); color: var(--warn); }
-.score .num.lo { background: var(--err-soft); color: var(--err); }
-.stars { color: var(--star); letter-spacing: 1px; font-size: 13px; white-space: nowrap; }
-.stars .off { color: var(--border); }
-.body { display: grid; gap: 12px; min-width: 0; }
-.head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.badge { font-size: 12px; font-weight: 650; padding: 3px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); }
-.badge.new { background: var(--brand); color: #fff; }
-.badge.plain { background: var(--surface-2); color: var(--muted); font-weight: 600; }
-.when { margin-left: auto; color: var(--muted); font-size: 13px; }
-.text { margin: 0; font-size: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.text.clamp { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
-.text.empty { color: var(--muted); font-style: italic; font-size: 14px; }
-.thumbs { display: flex; flex-wrap: wrap; gap: 10px; }
-.thumb { position: relative; padding: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-2); cursor: zoom-in; width: 168px; height: 118px; }
-.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
-.thumb:hover img { transform: scale(1.04); }
-.thumb.loading { animation: pulse 1.2s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .5; } }
-.foot { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; color: var(--muted); font-size: 13px; padding-top: 10px; border-top: 1px solid var(--border); }
-.foot a { color: var(--brand); text-decoration: none; font-weight: 600; }
-.empty-state { text-align: center; padding: 56px 16px; color: var(--muted); }
-.empty-state b { display: block; color: var(--text); font-size: 17px; margin-bottom: 4px; }
-.skeleton { height: 120px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); animation: pulse 1.2s ease-in-out infinite; }
-
-dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; overflow: visible; }
-dialog::backdrop { background: rgb(5 7 12 / .82); }
-.lightbox { display: grid; gap: 10px; justify-items: center; }
-.lightbox img { max-width: 92vw; max-height: 80vh; border-radius: 12px; display: block; background: var(--surface); }
-.lightbox .bar2 { display: flex; gap: 8px; align-items: center; color: #fff; font-size: 14px; }
-.lightbox .btn { background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .2); color: #fff; text-decoration: none; }
-.lightbox .btn:hover { background: rgb(255 255 255 / .22); }
-
-@media (max-width: 900px) { .controls { grid-template-columns: 1fr 1fr; } .controls .field:first-child { grid-column: 1 / -1; } }
-@media (max-width: 600px) {
-	.asset { grid-template-columns: 90px 1fr 32px; }
-	.item { grid-template-columns: 1fr; gap: 12px; padding: 16px; }
-	.score { display: flex; align-items: center; gap: 10px; }
-	.score .num { width: 44px; height: 44px; font-size: 20px; border-radius: 12px; }
-	.when { margin-left: 0; width: 100%; }
-	.thumb { width: calc(50% - 5px); height: 100px; }
-}
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div id="login" hidden>
@@ -157,10 +20,15 @@ dialog::backdrop { background: rgb(5 7 12 / .82); }
 			<img class="mark" src="favicon.svg" alt="">
 			<div><h1>Avaliações do ATS Resume Optimizer</h1><p>Acesso restrito ao desenvolvedor</p></div>
 		</div>
-		<form id="loginForm" style="display:grid;gap:14px">
+		<form id="loginForm" class="login-form">
 			<label class="field">E-mail<input id="email" type="email" required autocomplete="username"></label>
-			<label class="field">Senha<input id="password" type="password" required minlength="8" autocomplete="current-password"></label>
-			<button class="btn primary" id="loginButton" type="submit" style="justify-content:center">Entrar</button>
+			<label class="field">Senha
+				<span class="password">
+					<input id="password" type="password" required minlength="8" autocomplete="current-password">
+					<button class="link" id="showPassword" type="button" aria-pressed="false">Mostrar</button>
+				</span>
+			</label>
+			<button class="btn primary" id="loginButton" type="submit">Entrar</button>
 			<button class="link" id="toggleMode" type="button">Primeiro acesso? Criar senha</button>
 			<p id="loginMsg" class="msg" role="status"></p>
 		</form>
@@ -172,65 +40,106 @@ dialog::backdrop { background: rgb(5 7 12 / .82); }
 		<div class="wrap">
 			<div class="brand">
 				<img class="mark" src="favicon.svg" alt="">
-				<div><h1>Avaliações do ATS Resume Optimizer</h1><p id="who"></p></div>
+				<div><h1>ATS Resume Optimizer</h1><p id="who"></p></div>
 			</div>
+			<nav class="tabs" role="tablist" aria-label="Seções">
+				<button class="tab" id="tab-avaliacoes" type="button" role="tab" aria-controls="pane-avaliacoes" aria-selected="true">Avaliações</button>
+				<button class="tab" id="tab-notificacoes" type="button" role="tab" aria-controls="pane-notificacoes" aria-selected="false" tabindex="-1">Notificações<span class="count" id="notifyCount" hidden></span></button>
+				<button class="tab" id="tab-downloads" type="button" role="tab" aria-controls="pane-downloads" aria-selected="false" tabindex="-1">Downloads</button>
+				<button class="tab" id="tab-github" type="button" role="tab" aria-controls="pane-github" aria-selected="false" tabindex="-1">GitHub</button>
+			</nav>
 			<div class="actions">
+				<button class="btn" id="reload" type="button" title="Atualizar (R)"><span class="spin" aria-hidden="true">↻</span><span class="label">Atualizar</span></button>
 				<button class="btn icon" id="theme" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema"></button>
-				<button class="btn" id="reload" type="button">Atualizar</button>
-				<button class="btn" id="export" type="button">Exportar CSV</button>
 				<button class="btn" id="logout" type="button">Sair</button>
 			</div>
 		</div>
 	</header>
 
 	<main class="wrap">
-		<nav class="tabs" role="tablist" aria-label="Seções">
-			<button class="chip" id="tabFeedback" type="button" role="tab" aria-pressed="true">Avaliações</button>
-			<button class="chip" id="tabDownloads" type="button" role="tab" aria-pressed="false">Downloads</button>
-		</nav>
+		<div id="pane-avaliacoes" role="tabpanel" aria-labelledby="tab-avaliacoes">
+			<section class="stats" id="stats" aria-label="Resumo"></section>
 
-		<div id="paneDownloads" hidden>
+			<section class="card toolbar" aria-label="Filtros">
+				<div class="controls">
+					<label class="field search">Buscar
+						<input id="q" type="search" placeholder="Comentário, e-mail ou versão  ( / )" autocomplete="off">
+					</label>
+					<label class="field">Nota
+						<select id="fRating">
+							<option value="">Qualquer</option>
+							<option value="eq:5">5 estrelas</option><option value="eq:4">4 estrelas</option>
+							<option value="eq:3">3 estrelas</option><option value="eq:2">2 estrelas</option>
+							<option value="eq:1">1 estrela</option>
+							<option value="gte:4">4 ou mais</option><option value="lte:3">3 ou menos</option>
+						</select>
+					</label>
+					<label class="field">Período
+						<select id="fPeriod">
+							<option value="0">Todo o período</option><option value="1">Últimas 24 h</option>
+							<option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option>
+						</select>
+					</label>
+					<label class="field">Versão<select id="fVersion"></select></label>
+					<label class="field">Ordenar
+						<select id="fSort">
+							<option value="new">Mais recentes</option><option value="old">Mais antigas</option>
+							<option value="high">Maior nota</option><option value="low">Menor nota</option>
+						</select>
+					</label>
+				</div>
+				<div class="toggles">
+					<button class="chip" data-toggle="unread" type="button" aria-pressed="false">Novas</button>
+					<button class="chip" data-toggle="text" type="button" aria-pressed="false">Com texto</button>
+					<button class="chip" data-toggle="shots" type="button" aria-pressed="false">Com prints</button>
+					<button class="chip" data-toggle="contact" type="button" aria-pressed="false">Com contato</button>
+					<button class="link clear" id="clear" type="button" hidden>Limpar filtros</button>
+				</div>
+			</section>
+
+			<div class="resultbar">
+				<span id="count"></span>
+				<span class="resultbar-right">
+					<span id="updated"></span>
+					<button class="btn small" id="export" type="button">Exportar CSV</button>
+				</span>
+			</div>
+			<p id="appMsg" class="msg err" role="alert"></p>
+			<section class="list" id="list" aria-live="polite"></section>
+		</div>
+
+		<div id="pane-notificacoes" role="tabpanel" aria-labelledby="tab-notificacoes" hidden>
+			<section class="card notify-head">
+				<div>
+					<h2 id="notifyTitle"></h2>
+					<p class="sub" id="notifySub"></p>
+				</div>
+				<button class="btn primary" id="notifyAll" type="button">Marcar todas como lidas</button>
+			</section>
+			<section class="list" id="notifyList" aria-live="polite"></section>
+		</div>
+
+		<div id="pane-downloads" role="tabpanel" aria-labelledby="tab-downloads" hidden>
 			<section class="stats" id="dlStats" aria-label="Resumo de downloads"></section>
 			<p id="dlMsg" class="msg err" role="alert"></p>
 			<section class="dl-list" id="dlList" aria-live="polite"></section>
 		</div>
 
-		<div id="paneFeedback">
-		<section class="stats" id="stats" aria-label="Resumo"></section>
-
-		<section class="card toolbar" aria-label="Filtros">
-			<div class="controls">
-				<label class="field">Buscar<input id="q" type="search" placeholder="Comentário ou e-mail"></label>
-				<label class="field">Nota
-					<select id="fRating">
-						<option value="0">Qualquer</option><option value="5">5 estrelas</option><option value="4">4 ou mais</option>
-						<option value="3">3 ou mais</option><option value="-3">3 ou menos</option>
-					</select>
-				</label>
-				<label class="field">Período
-					<select id="fPeriod">
-						<option value="0">Todo o período</option><option value="1">Últimas 24 h</option>
-						<option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option>
-					</select>
-				</label>
-				<label class="field">Versão<select id="fVersion"></select></label>
-				<label class="field">Ordenar
-					<select id="fSort">
-						<option value="new">Mais recentes</option><option value="old">Mais antigas</option>
-						<option value="high">Maior nota</option><option value="low">Menor nota</option>
-					</select>
-				</label>
+		<div id="pane-github" role="tabpanel" aria-labelledby="tab-github" hidden>
+			<div class="repo-head" id="ghHead"></div>
+			<section class="stats" id="ghStats" aria-label="Resumo do repositório"></section>
+			<p id="ghMsg" class="msg err" role="alert"></p>
+			<div class="gh-grid" id="ghGrid">
+				<section class="card gh-panel" aria-labelledby="ghWeeksTitle">
+					<h2 id="ghWeeksTitle">Estrelas por semana</h2>
+					<p class="sub" id="ghWeeksSub"></p>
+					<div id="ghWeeks"></div>
+				</section>
+				<section class="card gh-panel" aria-labelledby="ghRecentTitle">
+					<h2 id="ghRecentTitle">Atividade recente</h2>
+					<ul class="people" id="ghRecent"></ul>
+				</section>
 			</div>
-			<div class="toggles">
-				<button class="chip" id="tShots" type="button" aria-pressed="false">Com prints</button>
-				<button class="chip" id="tText" type="button" aria-pressed="false">Com texto</button>
-				<button class="btn small" id="clear" type="button" hidden>Limpar filtros</button>
-			</div>
-		</section>
-
-		<div class="resultbar"><span id="count"></span></div>
-		<p id="appMsg" class="msg err" role="alert"></p>
-		<section class="list" id="list" aria-live="polite"></section>
 		</div>
 	</main>
 </div>
@@ -248,435 +157,9 @@ dialog::backdrop { background: rgb(5 7 12 / .82); }
 	</div>
 </dialog>
 
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>
-const SUPABASE_URL = "https://wdkhbbbmjiocgbuumksu.supabase.co";
-const SUPABASE_KEY = "sb_publishable_AINIsvR3Ch0-TV42m7uqlA_kSBXgRtV";
-const BUCKET = "feedback-screenshots";
-const SEEN_KEY = "ats-feedback-last-seen";
-const DAY = 86400000;
-const LONG_TEXT = 320;
-const RELEASES_URL = "https://api.github.com/repos/DiegoHaefliger/atsresumeoptimizer/releases?per_page=100";
-const INSTALLER = /\.(deb|dmg|msi|exe|rpm|AppImage)$/i;
-const PLATFORMS = [[/\.msi$|\.exe$/i, "Windows"], [/arm64\.dmg$/i, "macOS (ARM)"], [/\.dmg$/i, "macOS (Intel)"], [/\.deb$|\.rpm$|\.AppImage$/i, "Linux"]];
-
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const $ = (id) => document.getElementById(id);
-const rtf = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
-const filters = { shots: false, text: false };
-let rows = [];
-let lastSeen = 0;
-let signupMode = false;
-let shownUser = null;
-let gallery = { urls: [], index: 0 };
-
-try { lastSeen = Number(localStorage.getItem(SEEN_KEY)) || 0; } catch { lastSeen = 0; }
-
-function el(tag, props = {}, ...children) {
-	const node = document.createElement(tag);
-	for (const [key, value] of Object.entries(props)) {
-		if (key === "class") node.className = value;
-		else if (key === "text") node.textContent = value;
-		else node.setAttribute(key, value);
-	}
-	children.forEach((child) => child != null && node.append(child));
-	return node;
-}
-
-function ago(iso) {
-	const diff = new Date(iso).getTime() - Date.now();
-	const abs = Math.abs(diff);
-	if (abs < 60000) return "agora";
-	if (abs < 3600000) return rtf.format(Math.round(diff / 60000), "minute");
-	if (abs < DAY) return rtf.format(Math.round(diff / 3600000), "hour");
-	if (abs < 30 * DAY) return rtf.format(Math.round(diff / DAY), "day");
-	return new Date(iso).toLocaleDateString("pt-BR", { dateStyle: "medium" });
-}
-
-function starsNode(rating) {
-	const node = el("span", { class: "stars", role: "img", "aria-label": rating + " de 5 estrelas" });
-	node.append("★".repeat(rating), el("span", { class: "off", text: "★".repeat(5 - rating) }));
-	return node;
-}
-
-/* ---------- tema ---------- */
-const THEME_KEY = "ats-feedback-theme";
-const media = window.matchMedia("(prefers-color-scheme: dark)");
-const currentTheme = () => document.documentElement.dataset.theme || (media.matches ? "dark" : "light");
-
-function paintThemeButtons() {
-	const dark = currentTheme() === "dark";
-	["theme", "themeLogin"].forEach((id) => { $(id).textContent = dark ? "☀" : "☾"; });
-}
-
-function toggleTheme() {
-	const next = currentTheme() === "dark" ? "light" : "dark";
-	document.documentElement.dataset.theme = next;
-	try { localStorage.setItem(THEME_KEY, next); } catch { /* sem storage */ }
-	paintThemeButtons();
-}
-
-["theme", "themeLogin"].forEach((id) => $(id).addEventListener("click", toggleTheme));
-media.addEventListener("change", paintThemeButtons);
-paintThemeButtons();
-
-/* ---------- login ---------- */
-function show(session) {
-	$("login").hidden = !!session;
-	$("app").hidden = !session;
-	const userId = session ? session.user.id : null;
-	if (userId === shownUser) return;
-	shownUser = userId;
-	if (session) {
-		$("who").textContent = session.user.email;
-		load();
-	} else {
-		rows = [];
-	}
-}
-
-function setLoginMessage(text, ok = false) {
-	$("loginMsg").textContent = text;
-	$("loginMsg").className = "msg " + (ok ? "ok" : "err");
-}
-
-$("toggleMode").addEventListener("click", () => {
-	signupMode = !signupMode;
-	$("loginButton").textContent = signupMode ? "Criar senha" : "Entrar";
-	$("toggleMode").textContent = signupMode ? "Já tenho senha. Entrar" : "Primeiro acesso? Criar senha";
-	$("password").autocomplete = signupMode ? "new-password" : "current-password";
-	setLoginMessage("");
-});
-
-$("loginForm").addEventListener("submit", async (event) => {
-	event.preventDefault();
-	$("loginButton").disabled = true;
-	setLoginMessage("");
-	const credentials = { email: $("email").value.trim(), password: $("password").value };
-	const { data, error } = signupMode ? await db.auth.signUp(credentials) : await db.auth.signInWithPassword(credentials);
-	$("loginButton").disabled = false;
-	if (error) return setLoginMessage(error.message);
-	if (signupMode && !data.session) setLoginMessage("Enviamos um e-mail de confirmação. Confirme e volte aqui para entrar.", true);
-});
-
-$("logout").addEventListener("click", () => db.auth.signOut());
-
-/* ---------- dados ---------- */
-async function load() {
-	$("appMsg").textContent = "";
-	$("reload").disabled = true;
-	$("list").replaceChildren(el("div", { class: "skeleton" }), el("div", { class: "skeleton" }), el("div", { class: "skeleton" }));
-	const { data, error } = await db.from("feedback").select("*").order("created_at", { ascending: false });
-	$("reload").disabled = false;
-	if (error) {
-		$("list").replaceChildren();
-		$("appMsg").textContent = "Não foi possível carregar: " + error.message;
-		return;
-	}
-	rows = data;
-	renderStats();
-	renderVersions();
-	render();
-	try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch { /* sem storage */ }
-}
-
-function renderStats() {
-	const total = rows.length;
-	const avg = total ? rows.reduce((sum, row) => sum + row.rating, 0) / total : 0;
-	const last30 = rows.filter((row) => Date.now() - new Date(row.created_at).getTime() < 30 * DAY).length;
-	const withText = rows.filter((row) => row.message).length;
-	const withShots = rows.filter((row) => row.screenshots.length).length;
-	const pct = (n) => (total ? Math.round((n / total) * 100) + "%" : "–");
-
-	const avgCard = el("div", { class: "card stat" }, el("div", { class: "l", text: "Nota média" }),
-		el("div", { class: "n", text: total ? avg.toFixed(1).replace(".", ",") : "–" }));
-	if (total) avgCard.append(starsNode(Math.round(avg)), el("div", { class: "s", text: "de 5 estrelas" }));
-
-	const bars = el("div", { class: "bars" });
-	for (let star = 5; star >= 1; star--) {
-		const count = rows.filter((row) => row.rating === star).length;
-		const fill = el("b");
-		fill.style.width = (total ? (count / total) * 100 : 0) + "%";
-		bars.append(el("div", { class: "bar" }, el("span", { text: star + "★" }), el("i", {}, fill), el("span", { text: String(count) })));
-	}
-
-	const mini = el("div", { class: "mini" },
-		el("div", {}, el("span", { text: "Com texto" }), el("b", { text: pct(withText) })),
-		el("div", {}, el("span", { text: "Com prints" }), el("b", { text: String(withShots) })));
-
-
-	$("stats").replaceChildren(
-		el("div", { class: "card stat" }, el("div", { class: "l", text: "Avaliações" }), el("div", { class: "n", text: String(total) }),
-			el("div", { class: "s", text: last30 + " nos últimos 30 dias" })),
-		avgCard,
-		el("div", { class: "card stat" }, el("div", { class: "l", text: "Distribuição das notas" }), bars),
-		el("div", { class: "card stat" }, el("div", { class: "l", text: "Engajamento" }), mini),
-	);
-}
-
-function renderVersions() {
-	const versions = [...new Set(rows.map((row) => row.app_version).filter(Boolean))].sort().reverse();
-	const current = $("fVersion").value;
-	$("fVersion").replaceChildren(el("option", { value: "", text: "Todas" }), ...versions.map((v) => el("option", { value: v, text: v })));
-	$("fVersion").value = versions.includes(current) ? current : "";
-}
-
-/* ---------- filtros ---------- */
-function filtered() {
-	const rating = Number($("fRating").value);
-	const period = Number($("fPeriod").value);
-	const version = $("fVersion").value;
-	const query = $("q").value.trim().toLowerCase();
-	const list = rows.filter((row) => {
-		if (rating > 0 && row.rating < rating) return false;
-		if (rating < 0 && row.rating > -rating) return false;
-		if (period && Date.now() - new Date(row.created_at).getTime() > period * DAY) return false;
-		if (version && row.app_version !== version) return false;
-		if (filters.shots && !row.screenshots.length) return false;
-		if (filters.text && !row.message) return false;
-		if (query && !((row.message || "") + " " + (row.contact || "")).toLowerCase().includes(query)) return false;
-		return true;
-	});
-	const sorts = {
-		new: (a, b) => new Date(b.created_at) - new Date(a.created_at),
-		old: (a, b) => new Date(a.created_at) - new Date(b.created_at),
-		high: (a, b) => b.rating - a.rating || new Date(b.created_at) - new Date(a.created_at),
-		low: (a, b) => a.rating - b.rating || new Date(b.created_at) - new Date(a.created_at),
-	};
-	return list.sort(sorts[$("fSort").value]);
-}
-
-function hasActiveFilters() {
-	return filters.shots || filters.text || $("q").value || $("fRating").value !== "0"
-		|| $("fPeriod").value !== "0" || $("fVersion").value || $("fSort").value !== "new";
-}
-
-function render() {
-	const visible = filtered();
-	$("count").textContent = rows.length ? "Mostrando " + visible.length + " de " + rows.length + " avaliações" : "";
-	$("clear").hidden = !hasActiveFilters();
-	["tShots:shots", "tText:text"].forEach((pair) => {
-		const [id, key] = pair.split(":");
-		$(id).setAttribute("aria-pressed", String(filters[key]));
-	});
-	if (!visible.length) {
-		$("list").replaceChildren(el("div", { class: "empty-state" },
-			el("b", { text: rows.length ? "Nenhuma avaliação com esses filtros" : "Ainda não chegou nenhuma avaliação" }),
-			rows.length ? "Ajuste ou limpe os filtros para ver mais." : "Quando alguém avaliar o app, aparece aqui."));
-		return;
-	}
-	$("list").replaceChildren(...visible.map(item));
-}
-
-["fRating", "fPeriod", "fVersion", "fSort"].forEach((id) => $(id).addEventListener("change", render));
-$("q").addEventListener("input", render);
-[["tShots", "shots"], ["tText", "text"]].forEach(([id, key]) =>
-	$(id).addEventListener("click", () => { filters[key] = !filters[key]; render(); }));
-$("clear").addEventListener("click", () => {
-	Object.assign(filters, { shots: false, text: false });
-	$("q").value = ""; $("fRating").value = "0"; $("fPeriod").value = "0"; $("fVersion").value = ""; $("fSort").value = "new";
-	render();
-});
-$("reload").addEventListener("click", () => (tab === "downloads" ? loadDownloads() : load()));
-
-/* ---------- abas ---------- */
-let tab = "feedback";
-let downloadsLoaded = false;
-
-function setTab(next) {
-	tab = next;
-	$("paneFeedback").hidden = next !== "feedback";
-	$("paneDownloads").hidden = next !== "downloads";
-	$("tabFeedback").setAttribute("aria-pressed", String(next === "feedback"));
-	$("tabDownloads").setAttribute("aria-pressed", String(next === "downloads"));
-	$("export").hidden = next !== "feedback";
-	if (next === "downloads" && !downloadsLoaded) loadDownloads();
-}
-
-$("tabFeedback").addEventListener("click", () => setTab("feedback"));
-$("tabDownloads").addEventListener("click", () => setTab("downloads"));
-
-/* ---------- downloads ---------- */
-const platformOf = (name) => (PLATFORMS.find(([re]) => re.test(name)) || [null, name])[1];
-
-async function loadDownloads() {
-	$("dlMsg").textContent = "";
-	$("reload").disabled = true;
-	$("dlList").replaceChildren(el("div", { class: "skeleton" }), el("div", { class: "skeleton" }));
-	try {
-		const response = await fetch(RELEASES_URL, { headers: { Accept: "application/vnd.github+json" } });
-		if (!response.ok) throw new Error(response.status === 403 ? "limite da API do GitHub atingido, tente em alguns minutos" : "HTTP " + response.status);
-		const releases = (await response.json()).filter((release) => !release.draft);
-		downloadsLoaded = true;
-		renderDownloads(releases);
-	} catch (error) {
-		$("dlList").replaceChildren();
-		$("dlMsg").textContent = "Não foi possível carregar os downloads: " + error.message;
-	} finally {
-		$("reload").disabled = false;
-	}
-}
-
-function renderDownloads(releases) {
-	const stats = releases.map((release) => {
-		const assets = release.assets.filter((asset) => INSTALLER.test(asset.name));
-		return { release, assets, total: assets.reduce((sum, asset) => sum + asset.download_count, 0) };
-	});
-	const grand = stats.reduce((sum, entry) => sum + entry.total, 0);
-	const top = stats.reduce((best, entry) => (!best || entry.total > best.total ? entry : best), null);
-	const latest = stats[0];
-	const byPlatform = new Map();
-	stats.forEach((entry) => entry.assets.forEach((asset) => {
-		const key = platformOf(asset.name);
-		byPlatform.set(key, (byPlatform.get(key) || 0) + asset.download_count);
-	}));
-	const mini = el("div", { class: "mini" }, ...[...byPlatform].sort((a, b) => b[1] - a[1])
-		.map(([name, count]) => el("div", {}, el("span", { text: name }), el("b", { text: String(count) }))));
-
-	$("dlStats").replaceChildren(
-		el("div", { class: "card stat" }, el("div", { class: "l", text: "Downloads totais" }), el("div", { class: "n", text: String(grand) }),
-			el("div", { class: "s", text: releases.length + " releases" })),
-		el("div", { class: "card stat" }, el("div", { class: "l", text: "Última release" }),
-			el("div", { class: "n", text: latest ? String(latest.total) : "–" }), el("div", { class: "s", text: latest ? latest.release.tag_name : "" })),
-		el("div", { class: "card stat" }, el("div", { class: "l", text: "Mais baixada" }),
-			el("div", { class: "n", text: top ? String(top.total) : "–" }), el("div", { class: "s", text: top ? top.release.tag_name : "" })),
-		el("div", { class: "card stat" }, el("div", { class: "l", text: "Por plataforma" }), mini),
-	);
-
-	if (!stats.length) {
-		$("dlList").replaceChildren(el("div", { class: "empty-state" }, el("b", { text: "Nenhuma release publicada" })));
-		return;
-	}
-	$("dlList").replaceChildren(...stats.map(({ release, assets, total }) => {
-		const max = Math.max(1, ...assets.map((asset) => asset.download_count));
-		const header = el("div", { class: "top" },
-			el("a", { class: "tag", href: release.html_url, target: "_blank", rel: "noreferrer", text: release.tag_name }),
-			release.prerelease ? el("span", { class: "badge plain", text: "pré-release" }) : null,
-			el("span", { class: "badge plain", text: new Date(release.published_at).toLocaleDateString("pt-BR", { dateStyle: "medium" }) }),
-			el("span", { class: "total" }, String(total), el("small", { text: " downloads" })));
-		const rows = assets.map((asset) => {
-			const fill = el("b");
-			fill.style.width = (asset.download_count / max) * 100 + "%";
-			return el("div", { class: "asset", title: asset.name },
-				el("span", { text: platformOf(asset.name) }), el("i", {}, fill), el("span", { text: String(asset.download_count) }));
-		});
-		return el("article", { class: "card dl" }, header, el("div", { class: "assets" }, ...rows));
-	}));
-}
-
-/* ---------- cartões ---------- */
-function item(row) {
-	const tone = row.rating >= 4 ? "hi" : row.rating === 3 ? "mid" : "lo";
-	const created = new Date(row.created_at);
-	const score = el("div", { class: "score" }, el("div", { class: "num " + tone, text: String(row.rating) }), starsNode(row.rating));
-
-	const head = el("div", { class: "head" });
-	if (created.getTime() > lastSeen) head.append(el("span", { class: "badge new", text: "Novo" }));
-	if (row.app_version) head.append(el("span", { class: "badge plain", text: "v" + row.app_version }));
-	head.append(el("span", { class: "when", title: created.toLocaleString("pt-BR", { dateStyle: "full", timeStyle: "short" }), text: ago(row.created_at) }));
-
-	const long = (row.message || "").length > LONG_TEXT;
-	const text = el("p", { class: "text" + (row.message ? "" : " empty") + (long ? " clamp" : ""), text: row.message || "Sem comentário." });
-	const body = el("div", { class: "body" }, head, text);
-	if (long) {
-		const more = el("button", { class: "link", type: "button", text: "Ver mais" });
-		more.addEventListener("click", () => {
-			const open = text.classList.toggle("clamp");
-			more.textContent = open ? "Ver mais" : "Ver menos";
-		});
-		body.append(more);
-	}
-
-	if (row.screenshots.length) {
-		const thumbs = el("div", { class: "thumbs" });
-		row.screenshots.forEach(() => thumbs.append(el("div", { class: "thumb loading" })));
-		body.append(thumbs);
-		lazyThumbs(row.screenshots, thumbs);
-	}
-
-	if (row.contact) {
-		body.append(el("div", { class: "foot" }, el("a", { href: "mailto:" + row.contact, text: row.contact })));
-	}
-	return el("article", { class: "card item" }, score, body);
-}
-
-const observer = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
-	entries.forEach((entry) => {
-		if (!entry.isIntersecting) return;
-		observer.unobserve(entry.target);
-		entry.target.__load();
-	});
-}, { rootMargin: "200px" }) : null;
-
-function lazyThumbs(paths, container) {
-	container.__load = () => loadThumbs(paths, container);
-	if (observer) observer.observe(container); else container.__load();
-}
-
-async function loadThumbs(paths, container) {
-	const { data, error } = await db.storage.from(BUCKET).createSignedUrls(paths, 3600);
-	if (error) {
-		container.replaceChildren(el("span", { class: "msg err", text: "Não foi possível carregar os prints." }));
-		return;
-	}
-	const urls = data.map((entry) => entry.signedUrl).filter(Boolean);
-	container.replaceChildren(...urls.map((url, index) => {
-		const button = el("button", { class: "thumb", type: "button", "aria-label": "Ampliar print " + (index + 1) },
-			el("img", { src: url, alt: "Print " + (index + 1), loading: "lazy" }));
-		button.addEventListener("click", () => openViewer(urls, index));
-		return button;
-	}));
-}
-
-/* ---------- galeria ---------- */
-function openViewer(urls, index) {
-	gallery = { urls, index };
-	paintViewer();
-	if (!$("viewer").open) $("viewer").showModal();
-}
-
-function paintViewer() {
-	const { urls, index } = gallery;
-	$("viewerImg").src = urls[index];
-	$("viewerOpen").href = urls[index];
-	$("viewerCount").textContent = (index + 1) + " de " + urls.length;
-	$("prev").hidden = $("next").hidden = urls.length < 2;
-}
-
-function step(delta) {
-	const { urls } = gallery;
-	gallery.index = (gallery.index + delta + urls.length) % urls.length;
-	paintViewer();
-}
-
-$("prev").addEventListener("click", () => step(-1));
-$("next").addEventListener("click", () => step(1));
-$("viewerClose").addEventListener("click", () => $("viewer").close());
-$("viewer").addEventListener("click", (event) => { if (event.target === $("viewer")) $("viewer").close(); });
-$("viewer").addEventListener("keydown", (event) => {
-	if (gallery.urls.length < 2) return;
-	if (event.key === "ArrowLeft") step(-1);
-	if (event.key === "ArrowRight") step(1);
-});
-
-/* ---------- exportar ---------- */
-$("export").addEventListener("click", () => {
-	const cell = (value) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
-	const header = ["data", "nota", "mensagem", "contato", "versao", "prints"];
-	const lines = filtered().map((row) => [
-		row.created_at, row.rating, row.message, row.contact,
-		row.app_version, row.screenshots.join(" "),
-	].map(cell).join(","));
-	const blob = new Blob(["﻿" + [header.join(","), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
-	const link = el("a", { href: URL.createObjectURL(blob), download: "avaliacoes-" + new Date().toISOString().slice(0, 10) + ".csv" });
-	document.body.append(link);
-	link.click();
-	link.remove();
-	URL.revokeObjectURL(link.href);
-});
-
-db.auth.getSession().then(({ data }) => show(data.session));
-db.auth.onAuthStateChange((_event, session) => show(session));
-</script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
