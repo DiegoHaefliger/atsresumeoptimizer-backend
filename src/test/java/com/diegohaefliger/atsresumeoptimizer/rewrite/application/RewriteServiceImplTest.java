@@ -648,6 +648,6 @@ class RewriteServiceImplTest {
 				new ResumeDocumentWriter(docxRenderer, pdfRenderer, resumeService, contentStore), scoringService, scoringProfileProvider, jobStructuringService,
 				sensitiveDataDetector, new BulletTextExtractor(), jobKeywordMatcher,
 				new RewriteGuardRails(job -> text -> java.util.Set.of(), new BulletTextExtractor()),
-				new RequirementEvidenceFinder(aiPort), new RewriteProgressTracker());
+				new RequirementEvidenceFinder(aiPort), new RewriteProgressTracker(), contentStore);
 	}
 }
